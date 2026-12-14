@@ -2139,12 +2139,12 @@ export default function AdminClient({
                           {resumeFilename}
                         </p>
                         <p className="text-[11px] text-slate-300">
-                          Served at <code>/resume.pdf</code>
+                          Served at <code>/api/resume</code>
                         </p>
                       </div>
                     </div>
                     <a
-                      href="/resume.pdf"
+                      href="/api/resume?download=1"
                       download={resumeFilename}
                       className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs font-bold text-white transition shrink-0"
                     >
@@ -2200,7 +2200,7 @@ export default function AdminClient({
                     </span>
                   </div>
                   <iframe
-                    src="/resume.pdf#toolbar=1"
+                    src="/api/resume#toolbar=1"
                     title="Admin Resume Preview"
                     className="w-full h-[460px] rounded-2xl border border-slate-200 bg-white"
                   />

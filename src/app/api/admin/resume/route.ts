@@ -1,7 +1,5 @@
-import fs from 'fs';
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
-import path from 'path';
 import { getSessionUser } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
 import { ResumeMetaModel } from '@/lib/schemas';
@@ -18,12 +16,6 @@ export async function POST(request: Request) {
     const filenameInput = (formData.get('filename') as string | null)?.trim();
     const file = formData.get('file') as File | null;
 
-    if (file && file.size > 0) {
-      const arrayBuffer = await file.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      fs.writeFileSync(path.join(process.cwd(), 'public', 'resume.pdf'), buffer);
-    }
-
     let meta = await ResumeMetaModel.findOne();
     if (!meta) {
       meta = await ResumeMetaModel.create({
@@ -31,13 +23,18 @@ export async function POST(request: Request) {
       });
     }
 
+    if (file && file.size > 0) {
+      meta.data = Buffer.from(await file.arrayBuffer());
+      meta.contentType = file.type || 'application/pdf';
+    }
+
     if (filenameInput) {
       meta.filename = filenameInput.endsWith('.pdf')
         ? filenameInput
         : `${filenameInput}.pdf`;
-      await meta.save();
     }
 
+    await meta.save();
     revalidatePath('/');
     return NextResponse.json({ ok: true, filename: meta.filename });
   } catch (error) {

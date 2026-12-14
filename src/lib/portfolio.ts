@@ -226,7 +226,7 @@ export async function getPortfolioData(): Promise<{
     ProfileModel.findOne().lean(),
     ProjectModel.find().sort({ createdAt: -1 }).lean(),
     SkillGroupModel.find().sort({ createdAt: 1 }).lean(),
-    ResumeMetaModel.findOne().lean(),
+    ResumeMetaModel.findOne().select('-data').lean(),
   ]);
 
   return {
@@ -252,7 +252,7 @@ export async function getAdminDashboardData(): Promise<{
       ProjectModel.find().sort({ createdAt: -1 }).lean(),
       SkillGroupModel.find().sort({ createdAt: 1 }).lean(),
       ContactModel.find().sort({ createdAt: -1 }).lean(),
-      ResumeMetaModel.findOne().lean(),
+      ResumeMetaModel.findOne().select('-data').lean(),
       AdminModel.findOne().lean(),
     ]);
 

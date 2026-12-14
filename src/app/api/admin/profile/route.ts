@@ -1,10 +1,8 @@
-import fs from 'fs';
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
-import path from 'path';
 import { getSessionUser } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
-import { ProfileModel } from '@/lib/schemas';
+import { MediaModel, ProfileModel } from '@/lib/schemas';
 
 export async function POST(request: Request) {
   const user = await getSessionUser();
@@ -41,20 +39,13 @@ export async function POST(request: Request) {
 
       const avatarFile = formData.get('avatar') as File | null;
       if (avatarFile && avatarFile.size > 0) {
-        const ext = path.extname(avatarFile.name) || '.png';
-        const uploadDir = path.join(
-          process.cwd(),
-          'public',
-          'images',
-          'uploads',
-        );
-        if (!fs.existsSync(uploadDir)) {
-          fs.mkdirSync(uploadDir, { recursive: true });
-        }
-        const fileName = `profile-${Date.now()}${ext}`;
         const buffer = Buffer.from(await avatarFile.arrayBuffer());
-        fs.writeFileSync(path.join(uploadDir, fileName), buffer);
-        profile.avatar = `/images/uploads/${fileName}`;
+        const media = await MediaModel.create({
+          filename: avatarFile.name || `profile-${Date.now()}.png`,
+          contentType: avatarFile.type || 'image/png',
+          data: buffer,
+        });
+        profile.avatar = `/api/media/${media._id}`;
       }
     } else {
       const body = (await request.json()) as Record<string, string>;

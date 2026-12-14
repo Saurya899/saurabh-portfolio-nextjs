@@ -1,10 +1,8 @@
-import fs from 'fs';
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
-import path from 'path';
 import { getSessionUser } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
-import { ProjectModel } from '@/lib/schemas';
+import { MediaModel, ProjectModel } from '@/lib/schemas';
 
 export async function POST(request: Request) {
   const user = await getSessionUser();
@@ -15,11 +13,15 @@ export async function POST(request: Request) {
   try {
     await connectDB();
     const formData = await request.formData();
-    const title = (formData.get('title') as string | null)?.trim() || 'Untitled Project';
-    const category = (formData.get('category') as string | null)?.trim() || 'Web App';
-    const description = (formData.get('description') as string | null)?.trim() || '';
+    const title =
+      (formData.get('title') as string | null)?.trim() || 'Untitled Project';
+    const category =
+      (formData.get('category') as string | null)?.trim() || 'Web App';
+    const description =
+      (formData.get('description') as string | null)?.trim() || '';
     const liveUrl = (formData.get('liveUrl') as string | null)?.trim() || '#';
-    const githubUrl = (formData.get('githubUrl') as string | null)?.trim() || '#';
+    const githubUrl =
+      (formData.get('githubUrl') as string | null)?.trim() || '#';
     const tagsRaw = (formData.get('tags') as string | null) || '';
     const tags = tagsRaw
       .split(',')
@@ -29,15 +31,13 @@ export async function POST(request: Request) {
     let imagePath = '/images/digicoders_academy.jpg';
     const imageFile = formData.get('image') as File | null;
     if (imageFile && imageFile.size > 0) {
-      const ext = path.extname(imageFile.name) || '.png';
-      const uploadDir = path.join(process.cwd(), 'public', 'images', 'uploads');
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-      const fileName = `proj-${Date.now()}${ext}`;
       const buffer = Buffer.from(await imageFile.arrayBuffer());
-      fs.writeFileSync(path.join(uploadDir, fileName), buffer);
-      imagePath = `/images/uploads/${fileName}`;
+      const media = await MediaModel.create({
+        filename: imageFile.name || `proj-${Date.now()}.png`,
+        contentType: imageFile.type || 'image/png',
+        data: buffer,
+      });
+      imagePath = `/api/media/${media._id}`;
     }
 
     const project = await ProjectModel.create({
@@ -54,6 +54,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, project });
   } catch (error) {
     console.error('Add project error:', error);
-    return NextResponse.json({ error: 'Failed to add project' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to add project' },
+      { status: 500 },
+    );
   }
 }

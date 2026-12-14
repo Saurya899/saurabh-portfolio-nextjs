@@ -47,6 +47,15 @@ export interface IContact {
 export interface IResumeMeta {
   _id: string;
   filename: string;
+  contentType?: string;
+  data?: Buffer;
+}
+
+export interface IMedia {
+  _id: string;
+  filename: string;
+  contentType: string;
+  data: Buffer;
 }
 
 export interface ISkillGroup {
@@ -111,6 +120,17 @@ const ContactSchema = new Schema(
 const ResumeMetaSchema = new Schema(
   {
     filename: { type: String, default: 'Saurabh_Kumar_Resume.pdf' },
+    contentType: { type: String, default: 'application/pdf' },
+    data: { type: Buffer },
+  },
+  { timestamps: true },
+);
+
+const MediaSchema = new Schema(
+  {
+    filename: { type: String, required: true },
+    contentType: { type: String, required: true },
+    data: { type: Buffer, required: true },
   },
   { timestamps: true },
 );
@@ -140,6 +160,9 @@ export const ContactModel: Model<IContact> =
 export const ResumeMetaModel: Model<IResumeMeta> =
   mongoose.models.ResumeMeta ||
   mongoose.model<IResumeMeta>('ResumeMeta', ResumeMetaSchema);
+
+export const MediaModel: Model<IMedia> =
+  mongoose.models.Media || mongoose.model<IMedia>('Media', MediaSchema);
 
 export const SkillGroupModel: Model<ISkillGroup> =
   mongoose.models.SkillGroup ||

@@ -1,10 +1,8 @@
-import fs from 'fs';
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
-import path from 'path';
 import { getSessionUser } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
-import { ProjectModel } from '@/lib/schemas';
+import { MediaModel, ProjectModel } from '@/lib/schemas';
 
 export async function PUT(
   request: Request,
@@ -43,15 +41,13 @@ export async function PUT(
 
     const imageFile = formData.get('image') as File | null;
     if (imageFile && imageFile.size > 0) {
-      const ext = path.extname(imageFile.name) || '.png';
-      const uploadDir = path.join(process.cwd(), 'public', 'images', 'uploads');
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-      const fileName = `proj-${Date.now()}${ext}`;
       const buffer = Buffer.from(await imageFile.arrayBuffer());
-      fs.writeFileSync(path.join(uploadDir, fileName), buffer);
-      project.image = `/images/uploads/${fileName}`;
+      const media = await MediaModel.create({
+        filename: imageFile.name || `proj-${Date.now()}.png`,
+        contentType: imageFile.type || 'image/png',
+        data: buffer,
+      });
+      project.image = `/api/media/${media._id}`;
     }
 
     await project.save();

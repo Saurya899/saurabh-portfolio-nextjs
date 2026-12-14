@@ -1174,7 +1174,7 @@ export default function PortfolioClient({
               </div>
               <div className="flex items-center gap-2.5">
                 <a
-                  href="/resume.pdf"
+                  href="/api/resume?download=1"
                   download={resumeFilename}
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition"
                 >
@@ -1192,7 +1192,7 @@ export default function PortfolioClient({
             </div>
             <div className="p-3 sm:p-5 bg-gradient-to-b from-slate-100 to-slate-200/70">
               <iframe
-                src="/resume.pdf#toolbar=1"
+                src="/api/resume#toolbar=1"
                 title="Resume Preview"
                 className="w-full h-[65vh] sm:h-[75vh] rounded-2xl border border-slate-200/90 shadow-inner bg-white"
               />

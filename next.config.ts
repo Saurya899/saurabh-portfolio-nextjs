@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+    localPatterns: [
+      { pathname: '/images/**' },
+      { pathname: '/api/media/**' },
+    ],
   },
   serverExternalPackages: ['mongoose'],
   async headers() {
