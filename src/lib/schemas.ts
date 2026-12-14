@@ -19,6 +19,7 @@ export interface IProfile {
   linkedin: string;
   experienceYears: string;
   projectsCount: string;
+  avatar?: string;
 }
 
 export interface IProject {
@@ -69,6 +70,7 @@ const ProfileSchema = new Schema(
     linkedin: { type: String, default: '' },
     experienceYears: { type: String, default: '1.5+' },
     projectsCount: { type: String, default: '10+' },
+    avatar: { type: String, default: '/images/saurabh_hero.png' },
   },
   { timestamps: true },
 );

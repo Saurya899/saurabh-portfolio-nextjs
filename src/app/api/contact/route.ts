@@ -30,23 +30,21 @@ export async function POST(request: Request) {
       );
     }
 
-    if (isEnquiryModal) {
-      if (!INDIAN_PHONE_REGEX.test(phone)) {
-        return NextResponse.json(
-          {
-            error:
-              'Phone number must be exactly 10 digits starting with 6, 7, 8, or 9',
-          },
-          { status: 400 },
-        );
-      }
-    } else {
-      if (!email || !message) {
-        return NextResponse.json(
-          { error: 'Please fill in all required fields' },
-          { status: 400 },
-        );
-      }
+    if (!INDIAN_PHONE_REGEX.test(phone)) {
+      return NextResponse.json(
+        {
+          error:
+            'Mobile number must be exactly 10 digits starting with 6, 7, 8, or 9',
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!isEnquiryModal && !message) {
+      return NextResponse.json(
+        { error: 'Please enter your message' },
+        { status: 400 },
+      );
     }
 
     const subject =

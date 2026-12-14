@@ -75,8 +75,12 @@ export default function AdminClient({
   const [projDescription, setProjDescription] = useState('');
   const [projImageFile, setProjImageFile] = useState<File | null>(null);
 
-  // Resume form state
+  // Resume & Profile image state
   const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string>(
+    initialProfile.avatar || '/images/saurabh_hero.png',
+  );
 
   // Separate Email & Password form states
   const [emailCurrentPassword, setEmailCurrentPassword] = useState('');
@@ -144,12 +148,31 @@ export default function AdminClient({
     e.preventDefault();
     setBusy(true);
     try {
+      const fd = new FormData();
+      fd.append('name', profile.name);
+      fd.append('role', profile.role);
+      fd.append('tagline', profile.tagline);
+      fd.append('bio', profile.bio);
+      fd.append('email', profile.email);
+      fd.append('phone', profile.phone);
+      fd.append('location', profile.location);
+      fd.append('github', profile.github);
+      fd.append('linkedin', profile.linkedin);
+      fd.append('experienceYears', profile.experienceYears);
+      fd.append('projectsCount', profile.projectsCount);
+      if (avatarFile) fd.append('avatar', avatarFile);
+
       const res = await fetch('/api/admin/profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profile),
+        body: fd,
       });
-      if (!res.ok) throw new Error();
+      const data = (await res.json()) as { profile?: IProfile; error?: string };
+      if (!res.ok) throw new Error(data.error);
+      if (data.profile) {
+        setProfile(data.profile);
+        setAvatarPreview(data.profile.avatar || '/images/saurabh_hero.png');
+      }
+      setAvatarFile(null);
       showToast('success', 'Settings Saved', 'Profile & website settings updated.');
       router.refresh();
     } catch {
@@ -1062,7 +1085,7 @@ export default function AdminClient({
             </button>
             <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
               <img
-                src="/images/saurabh_hero.png"
+                src={profile.avatar || '/images/saurabh_hero.png'}
                 alt={profile.name}
                 className="w-9 h-9 rounded-full object-cover border border-slate-200"
               />
@@ -1123,7 +1146,7 @@ export default function AdminClient({
                       </span>
                     </div>
                     <img
-                      src="/images/saurabh_hero.png"
+                      src={profile.avatar || '/images/saurabh_hero.png'}
                       alt={profile.name}
                       className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 border-white/40 shadow-lg bg-white/10"
                     />
@@ -1628,19 +1651,41 @@ export default function AdminClient({
                 onSubmit={handleProfileSave}
                 className="glass-card rounded-3xl p-6 sm:p-8 space-y-6"
               >
-                <div className="flex items-center gap-4 pb-5 border-b border-slate-200/70">
-                  <img
-                    src="/images/saurabh_hero.png"
-                    alt={profile.name}
-                    className="w-16 h-16 rounded-2xl object-cover border-2 border-blue-200 shadow-md bg-blue-50"
-                  />
-                  <div>
-                    <h3 className="text-lg font-extrabold text-slate-900">
-                      {profile.name}
-                    </h3>
-                    <p className="text-xs font-semibold text-blue-600">
-                      {profile.role}
-                    </p>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/70">
+                  <div className="flex items-center gap-4">
+                    <img
+                      src={avatarPreview}
+                      alt={profile.name}
+                      className="w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 shadow-md bg-blue-50"
+                    />
+                    <div>
+                      <h3 className="text-lg font-extrabold text-slate-900">
+                        {profile.name}
+                      </h3>
+                      <p className="text-xs font-semibold text-blue-600">
+                        {profile.role}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-1">
+                        Displayed in Hero section &amp; Admin header
+                      </p>
+                    </div>
+                  </div>
+                  <div className="sm:max-w-xs w-full">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      Change Profile / Hero Image
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        setAvatarFile(file);
+                        if (file) {
+                          setAvatarPreview(URL.createObjectURL(file));
+                        }
+                      }}
+                      className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer"
+                    />
                   </div>
                 </div>
 

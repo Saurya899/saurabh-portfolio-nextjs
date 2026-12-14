@@ -219,7 +219,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-7 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
             <Link
               href="/"
               className="hover:text-blue-600 font-semibold transition inline-flex items-center gap-1.5"
@@ -227,7 +227,7 @@ export default function LoginPage() {
               <i className="fa-solid fa-arrow-left"></i> Back to Portfolio
             </Link>
             <span className="text-[11px] text-slate-400">
-              admin@devsaurabh.com / admin123
+              Authorized Access Only
             </span>
           </div>
         </div>

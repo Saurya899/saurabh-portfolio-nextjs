@@ -31,7 +31,7 @@ export default function PortfolioClient({
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
 
   const [contactName, setContactName] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
   const [contactSubject, setContactSubject] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [contactStatus, setContactStatus] = useState<{
@@ -74,35 +74,48 @@ export default function PortfolioClient({
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setContactStatus(null);
+    const cleanedPhone = contactPhone.trim();
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      setContactStatus({
+        type: 'error',
+        text: 'Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.',
+      });
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: contactName,
-          email: contactEmail,
+          phone: cleanedPhone,
           subject: contactSubject || 'Portfolio Inquiry',
           message: contactMessage,
           source: 'footer',
         }),
       });
+      const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        throw new Error('Failed to send');
+        throw new Error(data.error || 'Failed to send');
       }
       setContactStatus({
         type: 'success',
         text: 'Thank you! Your message has been sent successfully.',
       });
       setContactName('');
-      setContactEmail('');
+      setContactPhone('');
       setContactSubject('');
       setContactMessage('');
-    } catch {
+    } catch (err) {
       setContactStatus({
         type: 'error',
-        text: 'Something went wrong. Please try again.',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Something went wrong. Please try again.',
       });
     } finally {
       setSubmitting(false);
@@ -145,6 +158,10 @@ export default function PortfolioClient({
       setEnquiryName('');
       setEnquiryPhone('');
       setEnquiryMessage('');
+      setTimeout(() => {
+        setEnquiryModalOpen(false);
+        setEnquiryStatus(null);
+      }, 900);
     } catch (err) {
       setEnquiryStatus({
         type: 'error',
@@ -396,7 +413,7 @@ export default function PortfolioClient({
               <div className="lg:col-span-7 relative flex justify-center lg:justify-end items-end self-end pt-4 lg:pt-0">
                 <div className="relative w-full flex justify-center lg:justify-end items-end overflow-visible">
                   <img
-                    src="/images/saurabh_hero.png"
+                    src={profile.avatar || '/images/saurabh_hero.png'}
                     alt={`${profile.name} - ${profile.role}`}
                     className="w-full h-auto object-contain max-h-[500px] sm:max-h-[560px] lg:max-h-[640px] scale-105 lg:scale-110 transform origin-bottom-right transition-transform duration-500"
                   />
@@ -974,13 +991,22 @@ export default function PortfolioClient({
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                          Email
+                          Mobile
                         </label>
                         <input
-                          type="email"
-                          value={contactEmail}
-                          onChange={(e) => setContactEmail(e.target.value)}
-                          placeholder="Your email"
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          pattern="[6-9][0-9]{9}"
+                          value={contactPhone}
+                          onChange={(e) => {
+                            const digits = e.target.value
+                              .replace(/\D/g, '')
+                              .slice(0, 10);
+                            setContactPhone(digits);
+                          }}
+                          placeholder="10-digit mobile (6-9)"
+                          title="Enter 10 digit mobile number starting with 6, 7, 8, or 9"
                           required
                           className="w-full text-xs px-3.5 py-2.5 bg-[#18233c] border border-slate-700/60 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
                         />
