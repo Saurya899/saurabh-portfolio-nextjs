@@ -6,10 +6,39 @@ import {
   IContact,
   IProfile,
   IProject,
+  ISkillGroup,
   ProfileModel,
   ProjectModel,
   ResumeMetaModel,
+  SkillGroupModel,
 } from './schemas';
+
+const DEFAULT_SKILLS = [
+  {
+    label: 'Backend',
+    icon: 'fa-code',
+    color: 'red',
+    items: ['PHP', 'Laravel', 'Next.js', 'OOP', 'REST API', 'MVC'],
+  },
+  {
+    label: 'Database',
+    icon: 'fa-database',
+    color: 'sky',
+    items: ['MySQL', 'MongoDB', 'phpMyAdmin', 'Eloquent ORM', 'Database Design'],
+  },
+  {
+    label: 'Frontend',
+    icon: 'fa-laptop-code',
+    color: 'emerald',
+    items: ['HTML5', 'CSS3', 'Tailwind CSS', 'Bootstrap', 'JavaScript', 'React'],
+  },
+  {
+    label: 'Tools & Platforms',
+    icon: 'fa-toolbox',
+    color: 'purple',
+    items: ['Git', 'GitHub', 'VS Code', 'XAMPP', 'MS Office'],
+  },
+];
 
 const DEFAULT_PROJECTS = [
   {
@@ -180,23 +209,30 @@ export async function ensureSeeded(): Promise<void> {
   if ((await ProjectModel.countDocuments()) === 0) {
     await ProjectModel.insertMany(DEFAULT_PROJECTS);
   }
+
+  if ((await SkillGroupModel.countDocuments()) === 0) {
+    await SkillGroupModel.insertMany(DEFAULT_SKILLS);
+  }
 }
 
 export async function getPortfolioData(): Promise<{
   profile: IProfile;
   projects: IProject[];
+  skills: ISkillGroup[];
   resumeFilename: string;
 }> {
   await ensureSeeded();
-  const [profileDoc, projectDocs, resumeDoc] = await Promise.all([
+  const [profileDoc, projectDocs, skillDocs, resumeDoc] = await Promise.all([
     ProfileModel.findOne().lean(),
     ProjectModel.find().sort({ createdAt: -1 }).lean(),
+    SkillGroupModel.find().sort({ createdAt: 1 }).lean(),
     ResumeMetaModel.findOne().lean(),
   ]);
 
   return {
     profile: JSON.parse(JSON.stringify(profileDoc)) as IProfile,
     projects: JSON.parse(JSON.stringify(projectDocs)) as IProject[],
+    skills: JSON.parse(JSON.stringify(skillDocs)) as ISkillGroup[],
     resumeFilename: resumeDoc?.filename ?? 'Saurabh_Kumar_Resume.pdf',
   };
 }
@@ -204,15 +240,17 @@ export async function getPortfolioData(): Promise<{
 export async function getAdminDashboardData(): Promise<{
   profile: IProfile;
   projects: IProject[];
+  skills: ISkillGroup[];
   contacts: IContact[];
   resumeFilename: string;
   adminEmail: string;
 }> {
   await ensureSeeded();
-  const [profileDoc, projectDocs, contactDocs, resumeDoc, adminDoc] =
+  const [profileDoc, projectDocs, skillDocs, contactDocs, resumeDoc, adminDoc] =
     await Promise.all([
       ProfileModel.findOne().lean(),
       ProjectModel.find().sort({ createdAt: -1 }).lean(),
+      SkillGroupModel.find().sort({ createdAt: 1 }).lean(),
       ContactModel.find().sort({ createdAt: -1 }).lean(),
       ResumeMetaModel.findOne().lean(),
       AdminModel.findOne().lean(),
@@ -221,6 +259,7 @@ export async function getAdminDashboardData(): Promise<{
   return {
     profile: JSON.parse(JSON.stringify(profileDoc)) as IProfile,
     projects: JSON.parse(JSON.stringify(projectDocs)) as IProject[],
+    skills: JSON.parse(JSON.stringify(skillDocs)) as ISkillGroup[],
     contacts: JSON.parse(JSON.stringify(contactDocs)) as IContact[],
     resumeFilename: resumeDoc?.filename ?? 'Saurabh_Kumar_Resume.pdf',
     adminEmail: adminDoc?.email ?? 'admin@devsaurabh.com',

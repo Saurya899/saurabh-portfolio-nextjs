@@ -1,17 +1,49 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import type { IProfile, IProject } from '@/lib/schemas';
+import type { IProfile, IProject, ISkillGroup } from '@/lib/schemas';
 
 interface PortfolioClientProps {
   profile: IProfile;
   projects: IProject[];
+  skills: ISkillGroup[];
   resumeFilename: string;
 }
+
+const SKILL_COLOR_MAP: Record<
+  string,
+  { iconBg: string; pillClass: string }
+> = {
+  red: {
+    iconBg: 'bg-emerald-100 text-emerald-600',
+    pillClass: 'bg-red-50 text-red-600 border-red-100/80',
+  },
+  sky: {
+    iconBg: 'bg-sky-100 text-sky-600',
+    pillClass: 'bg-sky-50 text-sky-600 border-sky-100/80',
+  },
+  emerald: {
+    iconBg: 'bg-emerald-100 text-emerald-600',
+    pillClass: 'bg-emerald-50 text-emerald-600 border-emerald-100/80',
+  },
+  purple: {
+    iconBg: 'bg-purple-100 text-purple-600',
+    pillClass: 'bg-purple-50 text-purple-600 border-purple-100/80',
+  },
+  amber: {
+    iconBg: 'bg-amber-100 text-amber-600',
+    pillClass: 'bg-amber-50 text-amber-600 border-amber-100/80',
+  },
+  blue: {
+    iconBg: 'bg-blue-100 text-blue-600',
+    pillClass: 'bg-blue-50 text-blue-600 border-blue-100/80',
+  },
+};
 
 export default function PortfolioClient({
   profile,
   projects,
+  skills,
   resumeFilename,
 }: PortfolioClientProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -654,83 +686,34 @@ export default function PortfolioClient({
                 </div>
 
                 <div className="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/80 shadow-2xs space-y-5">
-                  {[
-                    {
-                      label: 'Backend',
-                      icon: 'fa-code',
-                      iconBg: 'bg-emerald-100 text-emerald-600',
-                      pillClass:
-                        'bg-red-50 text-red-600 border-red-100/80',
-                      items: [
-                        'PHP',
-                        'Laravel',
-                        'Next.js',
-                        'OOP',
-                        'REST API',
-                        'MVC',
-                      ],
-                    },
-                    {
-                      label: 'Database',
-                      icon: 'fa-database',
-                      iconBg: 'bg-sky-100 text-sky-600',
-                      pillClass:
-                        'bg-sky-50 text-sky-600 border-sky-100/80',
-                      items: [
-                        'MySQL',
-                        'MongoDB',
-                        'phpMyAdmin',
-                        'Eloquent ORM',
-                        'Database Design',
-                      ],
-                    },
-                    {
-                      label: 'Frontend',
-                      icon: 'fa-laptop-code',
-                      iconBg: 'bg-emerald-100 text-emerald-600',
-                      pillClass:
-                        'bg-emerald-50 text-emerald-600 border-emerald-100/80',
-                      items: [
-                        'HTML5',
-                        'CSS3',
-                        'Tailwind CSS',
-                        'Bootstrap',
-                        'JavaScript',
-                        'React',
-                      ],
-                    },
-                    {
-                      label: 'Tools & Platforms',
-                      icon: 'fa-toolbox',
-                      iconBg: 'bg-purple-100 text-purple-600',
-                      pillClass:
-                        'bg-purple-50 text-purple-600 border-purple-100/80',
-                      items: ['Git', 'GitHub', 'VS Code', 'XAMPP', 'MS Office'],
-                    },
-                  ].map((group) => (
-                    <div key={group.label}>
-                      <div className="flex items-center gap-2.5 mb-2.5">
-                        <div
-                          className={`w-8 h-8 rounded-full flex items-center justify-center text-xs ${group.iconBg}`}
-                        >
-                          <i className={`fa-solid ${group.icon}`}></i>
-                        </div>
-                        <span className="font-bold text-slate-900 text-sm">
-                          {group.label}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {group.items.map((skill) => (
-                          <span
-                            key={skill}
-                            className={`text-xs font-medium px-3.5 py-1.5 rounded-full border ${group.pillClass}`}
+                  {skills.map((group) => {
+                    const palette =
+                      SKILL_COLOR_MAP[group.color] ?? SKILL_COLOR_MAP.blue;
+                    return (
+                      <div key={group._id}>
+                        <div className="flex items-center gap-2.5 mb-2.5">
+                          <div
+                            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs ${palette.iconBg}`}
                           >
-                            {skill}
+                            <i className={`fa-solid ${group.icon}`}></i>
+                          </div>
+                          <span className="font-bold text-slate-900 text-sm">
+                            {group.label}
                           </span>
-                        ))}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {group.items.map((skill) => (
+                            <span
+                              key={skill}
+                              className={`text-xs font-medium px-3.5 py-1.5 rounded-full border ${palette.pillClass}`}
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

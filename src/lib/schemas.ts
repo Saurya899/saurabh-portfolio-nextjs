@@ -49,6 +49,14 @@ export interface IResumeMeta {
   filename: string;
 }
 
+export interface ISkillGroup {
+  _id: string;
+  label: string;
+  icon: string;
+  color: string;
+  items: string[];
+}
+
 const AdminSchema = new Schema(
   {
     email: { type: String, required: true, unique: true },
@@ -107,6 +115,16 @@ const ResumeMetaSchema = new Schema(
   { timestamps: true },
 );
 
+const SkillGroupSchema = new Schema(
+  {
+    label: { type: String, required: true },
+    icon: { type: String, default: 'fa-code' },
+    color: { type: String, default: 'blue' },
+    items: { type: [String], default: [] },
+  },
+  { timestamps: true },
+);
+
 export const AdminModel: Model<IAdmin> =
   mongoose.models.Admin || mongoose.model<IAdmin>('Admin', AdminSchema);
 
@@ -122,3 +140,7 @@ export const ContactModel: Model<IContact> =
 export const ResumeMetaModel: Model<IResumeMeta> =
   mongoose.models.ResumeMeta ||
   mongoose.model<IResumeMeta>('ResumeMeta', ResumeMetaSchema);
+
+export const SkillGroupModel: Model<ISkillGroup> =
+  mongoose.models.SkillGroup ||
+  mongoose.model<ISkillGroup>('SkillGroup', SkillGroupSchema);

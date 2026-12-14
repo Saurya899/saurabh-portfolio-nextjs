@@ -4,11 +4,17 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Swal from 'sweetalert2';
-import type { IContact, IProfile, IProject } from '@/lib/schemas';
+import type {
+  IContact,
+  IProfile,
+  IProject,
+  ISkillGroup,
+} from '@/lib/schemas';
 
 type TabKey =
   | 'overview'
   | 'projects'
+  | 'skills'
   | 'contacts'
   | 'resume'
   | 'profile'
@@ -17,14 +23,52 @@ type TabKey =
 interface AdminClientProps {
   initialProfile: IProfile;
   initialProjects: IProject[];
+  initialSkills: ISkillGroup[];
   initialContacts: IContact[];
   initialResumeFilename: string;
   initialAdminEmail: string;
 }
 
+const ADMIN_SKILL_COLORS: Record<
+  string,
+  { badge: string; pill: string; iconBg: string }
+> = {
+  red: {
+    badge: 'bg-red-50 text-red-600',
+    pill: 'bg-red-50 text-red-600 border-red-100',
+    iconBg: 'bg-emerald-100 text-emerald-600',
+  },
+  sky: {
+    badge: 'bg-sky-50 text-sky-600',
+    pill: 'bg-sky-50 text-sky-600 border-sky-100',
+    iconBg: 'bg-sky-100 text-sky-600',
+  },
+  emerald: {
+    badge: 'bg-emerald-50 text-emerald-600',
+    pill: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    iconBg: 'bg-emerald-100 text-emerald-600',
+  },
+  purple: {
+    badge: 'bg-purple-50 text-purple-600',
+    pill: 'bg-purple-50 text-purple-600 border-purple-100',
+    iconBg: 'bg-purple-100 text-purple-600',
+  },
+  amber: {
+    badge: 'bg-amber-50 text-amber-600',
+    pill: 'bg-amber-50 text-amber-600 border-amber-100',
+    iconBg: 'bg-amber-100 text-amber-600',
+  },
+  blue: {
+    badge: 'bg-blue-50 text-blue-600',
+    pill: 'bg-blue-50 text-blue-600 border-blue-100',
+    iconBg: 'bg-blue-100 text-blue-600',
+  },
+};
+
 export default function AdminClient({
   initialProfile,
   initialProjects,
+  initialSkills,
   initialContacts,
   initialResumeFilename,
   initialAdminEmail,
@@ -62,7 +106,16 @@ export default function AdminClient({
 
   const [profile, setProfile] = useState<IProfile>(initialProfile);
   const [projects, setProjects] = useState<IProject[]>(initialProjects);
+  const [skills, setSkills] = useState<ISkillGroup[]>(initialSkills);
   const [contacts, setContacts] = useState<IContact[]>(initialContacts);
+
+  // Skill modals & form state
+  const [addSkillModalOpen, setAddSkillModalOpen] = useState(false);
+  const [editingSkill, setEditingSkill] = useState<ISkillGroup | null>(null);
+  const [skillLabel, setSkillLabel] = useState('');
+  const [skillIcon, setSkillIcon] = useState('fa-code');
+  const [skillColor, setSkillColor] = useState('blue');
+  const [skillItems, setSkillItems] = useState('');
   const [resumeFilename, setResumeFilename] = useState(initialResumeFilename);
   const [adminEmail, setAdminEmail] = useState(initialAdminEmail);
 
@@ -460,6 +513,112 @@ export default function AdminClient({
     }
   };
 
+  const handleAddSkill = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const res = await fetch('/api/admin/skills', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          label: skillLabel,
+          icon: skillIcon,
+          color: skillColor,
+          items: skillItems,
+        }),
+      });
+      const data = (await res.json()) as {
+        skill?: ISkillGroup;
+        error?: string;
+      };
+      if (!res.ok || !data.skill) throw new Error(data.error);
+      setSkills((prev) => [...prev, data.skill!]);
+      setSkillLabel('');
+      setSkillIcon('fa-code');
+      setSkillColor('blue');
+      setSkillItems('');
+      setAddSkillModalOpen(false);
+      showToast('success', 'Skill Added', `"${data.skill.label}" added.`);
+      router.refresh();
+    } catch {
+      showToast('error', 'Add Failed', 'Could not add skill category.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openEditSkill = (s: ISkillGroup) => {
+    setEditingSkill(s);
+    setSkillLabel(s.label);
+    setSkillIcon(s.icon || 'fa-code');
+    setSkillColor(s.color || 'blue');
+    setSkillItems((s.items ?? []).join(', '));
+  };
+
+  const handleEditSkillSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSkill) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/admin/skills/${editingSkill._id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          label: skillLabel,
+          icon: skillIcon,
+          color: skillColor,
+          items: skillItems,
+        }),
+      });
+      const data = (await res.json()) as {
+        skill?: ISkillGroup;
+        error?: string;
+      };
+      if (!res.ok || !data.skill) throw new Error(data.error);
+      setSkills((prev) =>
+        prev.map((item) =>
+          item._id === editingSkill._id ? data.skill! : item,
+        ),
+      );
+      setEditingSkill(null);
+      showToast('success', 'Skill Updated', `"${data.skill.label}" updated.`);
+      router.refresh();
+    } catch {
+      showToast('error', 'Update Failed', 'Could not update skill category.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmDeleteSkill = async (s: ISkillGroup) => {
+    const result = await Swal.fire({
+      title: 'Delete Skill Category?',
+      text: `Are you sure you want to delete "${s.label}"?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#e11d48',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'Yes, Delete it',
+      cancelButtonText: 'Cancel',
+    });
+    if (!result.isConfirmed) return;
+
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/admin/skills/${s._id}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error();
+      setSkills((prev) => prev.filter((item) => item._id !== s._id));
+      showToast('success', 'Skill Deleted', `"${s.label}" removed.`);
+      router.refresh();
+    } catch {
+      showToast('error', 'Delete Failed', 'Could not delete skill category.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const filteredProjects = projects.filter(
     (p) =>
       p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -481,6 +640,7 @@ export default function AdminClient({
   }[] = [
     { id: 'overview', icon: 'fa-house', label: 'Dashboard' },
     { id: 'projects', icon: 'fa-folder-open', label: 'Manage Projects' },
+    { id: 'skills', icon: 'fa-layer-group', label: 'Manage Skills' },
     {
       id: 'contacts',
       icon: 'fa-envelope',
@@ -547,6 +707,127 @@ export default function AdminClient({
             >
               <i className="fa-solid fa-xmark text-sm"></i>
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ADD / EDIT SKILL CATEGORY MODAL */}
+      {(addSkillModalOpen || editingSkill) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div>
+                <h3 className="text-lg font-extrabold text-slate-900">
+                  {editingSkill ? 'Edit Skill Category' : 'Add Skill Category'}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Configure category name, icon, badge color &amp; skill items.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setAddSkillModalOpen(false);
+                  setEditingSkill(null);
+                }}
+                className="p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form
+              onSubmit={editingSkill ? handleEditSkillSave : handleAddSkill}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                  Category Label
+                </label>
+                <input
+                  value={skillLabel}
+                  onChange={(e) => setSkillLabel(e.target.value)}
+                  placeholder="e.g. Backend, Database, Cloud"
+                  required
+                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                    Icon Class
+                  </label>
+                  <select
+                    value={skillIcon}
+                    onChange={(e) => setSkillIcon(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value="fa-code">Code (fa-code)</option>
+                    <option value="fa-database">Database (fa-database)</option>
+                    <option value="fa-laptop-code">Frontend (fa-laptop-code)</option>
+                    <option value="fa-toolbox">Tools (fa-toolbox)</option>
+                    <option value="fa-server">Server (fa-server)</option>
+                    <option value="fa-cloud">Cloud (fa-cloud)</option>
+                    <option value="fa-lightbulb">Concepts (fa-lightbulb)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                    Badge Color
+                  </label>
+                  <select
+                    value={skillColor}
+                    onChange={(e) => setSkillColor(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value="red">Red / Rose</option>
+                    <option value="sky">Sky Blue</option>
+                    <option value="emerald">Emerald Green</option>
+                    <option value="purple">Purple</option>
+                    <option value="amber">Amber / Gold</option>
+                    <option value="blue">Royal Blue</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                  Skills (comma separated)
+                </label>
+                <textarea
+                  rows={3}
+                  value={skillItems}
+                  onChange={(e) => setSkillItems(e.target.value)}
+                  placeholder="PHP, Laravel, Next.js, REST API, MVC"
+                  required
+                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddSkillModalOpen(false);
+                    setEditingSkill(null);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 cursor-pointer"
+                >
+                  {busy
+                    ? 'Saving...'
+                    : editingSkill
+                      ? 'Save Changes'
+                      : 'Add Skill Category'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -1374,7 +1655,7 @@ export default function AdminClient({
                       Skills Overview
                     </h3>
                     <button
-                      onClick={() => setActiveTab('profile')}
+                      onClick={() => setActiveTab('skills')}
                       className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
                     >
                       View All &rarr;
@@ -1416,7 +1697,7 @@ export default function AdminClient({
                       </svg>
                       <div className="absolute text-center">
                         <p className="text-lg font-extrabold text-slate-900 leading-none">
-                          12+
+                          {skills.reduce((acc, s) => acc + s.items.length, 0)}+
                         </p>
                         <p className="text-[10px] text-slate-400 font-medium">
                           Skills
@@ -2005,6 +2286,98 @@ export default function AdminClient({
                     </div>
                   </div>
                 ))}
+              </div>
+            </>
+          )}
+
+          {/* SKILLS TAB (FULL CRUD) */}
+          {activeTab === 'skills' && (
+            <>
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md">
+                      <i className="fa-solid fa-layer-group"></i>
+                    </span>
+                    Manage Technical Skills
+                  </h2>
+                  <p className="text-sm text-slate-500 mt-1">
+                    Add, edit, or delete skill categories shown dynamically on your portfolio ({skills.length} categories).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSkillLabel('');
+                    setSkillIcon('fa-code');
+                    setSkillColor('blue');
+                    setSkillItems('');
+                    setAddSkillModalOpen(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 shadow-lg shadow-blue-600/25 transition cursor-pointer shrink-0"
+                >
+                  <i className="fa-solid fa-plus"></i>
+                  Add Skill Category
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {skills.map((group) => {
+                  const palette =
+                    ADMIN_SKILL_COLORS[group.color] ?? ADMIN_SKILL_COLORS.blue;
+                  return (
+                    <div
+                      key={group._id}
+                      className="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4 hover:shadow-xl transition"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3 mb-4">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm ${palette.iconBg}`}
+                            >
+                              <i className={`fa-solid ${group.icon}`}></i>
+                            </div>
+                            <div>
+                              <h3 className="font-extrabold text-slate-900 text-base">
+                                {group.label}
+                              </h3>
+                              <p className="text-xs text-slate-400 font-medium">
+                                {group.items.length} skills
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => openEditSkill(group)}
+                              className="text-xs font-semibold text-blue-600 hover:text-blue-700 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 transition cursor-pointer"
+                            >
+                              <i className="fa-solid fa-pen-to-square mr-1"></i>
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => confirmDeleteSkill(group)}
+                              className="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
+                              title="Delete Skill Category"
+                            >
+                              <i className="fa-solid fa-trash"></i>
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {group.items.map((item) => (
+                            <span
+                              key={item}
+                              className={`text-xs font-medium px-3.5 py-1.5 rounded-full border ${palette.pill}`}
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </>
           )}

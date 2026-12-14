@@ -11,13 +11,14 @@ export default async function AdminPage() {
     redirect('/login');
   }
 
-  const { profile, projects, contacts, resumeFilename, adminEmail } =
+  const { profile, projects, skills, contacts, resumeFilename, adminEmail } =
     await getAdminDashboardData();
 
   return (
     <AdminClient
       initialProfile={profile}
       initialProjects={projects}
+      initialSkills={skills}
       initialContacts={contacts}
       initialResumeFilename={resumeFilename}
       initialAdminEmail={adminEmail}
