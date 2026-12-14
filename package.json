@@ -1,0 +1,47 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "name": "devsaurabh",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev --webpack",
+        "build": "next build --webpack",
+        "start": "next start",
+        "lint": "next lint"
+    },
+    "dependencies": {
+        "@nestjs/common": "^11.1.19",
+        "@nestjs/core": "^11.1.19",
+        "@nestjs/mongoose": "^12.0.2",
+        "@nestjs/platform-express": "^11.1.19",
+        "@tailwindcss/postcss": "^4.3.5",
+        "@types/nodemailer": "^8.0.2",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "dotenv": "^18.0.10",
+        "ejs": "^5.0.1",
+        "mongoose": "^9.13.4",
+        "next": "^16.5.1",
+        "nodemailer": "^10.6.7",
+        "postcss": "^8.5.35",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "reflect-metadata": "^0.2.2",
+        "rxjs": "^7.8.2",
+        "sweetalert2": "^11.26.27"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.0.0",
+        "@types/express": "^5.0.6",
+        "@types/node": "^25.6.0",
+        "axios": "^1.11.0",
+        "concurrently": "^9.0.1",
+        "puppeteer-core": "^25.12.0",
+        "sharp": "^0.35.4",
+        "tailwindcss": "^4.0.0",
+        "ts-node": "^10.9.2",
+        "tsconfig-paths": "^4.2.0",
+        "typescript": "^6.0.2",
+        "vite": "^7.0.7"
+    }
+}
