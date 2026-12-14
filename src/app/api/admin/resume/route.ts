@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import path from 'path';
 import { getSessionUser } from '@/lib/auth';
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
       await meta.save();
     }
 
+    revalidatePath('/');
     return NextResponse.json({ ok: true, filename: meta.filename });
   } catch (error) {
     console.error('Resume update error:', error);

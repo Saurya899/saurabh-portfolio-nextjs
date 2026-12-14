@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import path from 'path';
 import { getSessionUser } from '@/lib/auth';
@@ -54,6 +55,7 @@ export async function PUT(
     }
 
     await project.save();
+    revalidatePath('/');
     return NextResponse.json({ ok: true, project });
   } catch (error) {
     console.error('Update project error:', error);
@@ -77,6 +79,7 @@ export async function DELETE(
     await connectDB();
     const { id } = await context.params;
     await ProjectModel.findByIdAndDelete(id);
+    revalidatePath('/');
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('Delete project error:', error);

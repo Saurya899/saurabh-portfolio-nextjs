@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import type { IProfile, IProject, ISkillGroup } from '@/lib/schemas';
 
 interface PortfolioClientProps {
@@ -222,9 +223,12 @@ export default function PortfolioClient({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             <a href="#home" className="flex items-center gap-3 group">
-              <img
+              <Image
                 src="/images/logo.png"
                 alt={`${profile.name} Logo`}
+                width={44}
+                height={44}
+                priority
                 className="w-11 h-11 object-contain rounded-full transition-transform duration-300 group-hover:scale-105"
               />
               <div className="flex flex-col">
@@ -244,7 +248,7 @@ export default function PortfolioClient({
                   href={`#${item.id}`}
                   className={
                     activeSection === item.id
-                      ? 'px-4 py-2 rounded-xl text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200/80 shadow-2xs transition-all duration-200'
+                      ? 'px-4 py-2 rounded-xl text-xs font-bold text-[#ff3b30] bg-red-50 border border-red-200/80 shadow-2xs transition-all duration-200'
                       : 'px-4 py-2 rounded-xl text-xs font-medium text-slate-600 bg-transparent border border-transparent hover:bg-slate-100 hover:text-slate-900 transition-all duration-200'
                   }
                 >
@@ -256,16 +260,16 @@ export default function PortfolioClient({
             <div className="hidden sm:flex items-center gap-2.5">
               <a
                 href="tel:+917705839870"
-                className="inline-flex items-center gap-1.5 text-slate-700 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 border border-slate-200/80 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all"
+                className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#ff3b30] bg-slate-100 hover:bg-red-50 border border-slate-200/80 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all"
                 title="Call 7705839870"
               >
-                <i className="fa-solid fa-phone text-blue-600 text-xs"></i>
+                <i className="fa-solid fa-phone text-[#ff3b30] text-xs"></i>
                 <span className="hidden xl:inline">7705839870</span>
               </a>
               <button
                 type="button"
                 onClick={() => setResumeModalOpen(true)}
-                className="inline-flex items-center gap-2 bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#ff3b30] hover:bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-red-500/25 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
               >
                 <i className="fa-regular fa-file-lines text-xs"></i>
                 Resume
@@ -302,7 +306,7 @@ export default function PortfolioClient({
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-4 py-2.5 rounded-xl text-sm ${
                   activeSection === item.id
-                    ? 'font-bold text-blue-600 bg-blue-50'
+                    ? 'font-bold text-[#ff3b30] bg-red-50'
                     : 'font-semibold text-slate-700 hover:bg-slate-50'
                 }`}
               >
@@ -314,7 +318,7 @@ export default function PortfolioClient({
                 href="tel:+917705839870"
                 className="w-full inline-flex justify-center items-center gap-2 bg-slate-100 text-slate-800 text-sm font-bold py-2.5 rounded-xl border border-slate-200"
               >
-                <i className="fa-solid fa-phone text-blue-600"></i> Call
+                <i className="fa-solid fa-phone text-[#ff3b30]"></i> Call
                 7705839870
               </a>
               <div className="grid grid-cols-2 gap-2">
@@ -324,7 +328,7 @@ export default function PortfolioClient({
                     setMobileMenuOpen(false);
                     setResumeModalOpen(true);
                   }}
-                  className="w-full inline-flex justify-center items-center gap-2 bg-blue-600 text-white text-sm font-bold py-3 rounded-xl shadow-md cursor-pointer"
+                  className="w-full inline-flex justify-center items-center gap-2 bg-[#ff3b30] hover:bg-red-600 text-white text-sm font-bold py-3 rounded-xl shadow-md cursor-pointer"
                 >
                   <i className="fa-regular fa-file-lines"></i> Resume
                 </button>
@@ -419,7 +423,7 @@ export default function PortfolioClient({
                 <div className="flex items-center gap-2 pt-2 flex-wrap sm:flex-nowrap">
                   <a
                     href="#projects"
-                    className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 bg-[#ff3b30] hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md shadow-red-500/25 transition-all duration-300 hover:-translate-y-0.5 whitespace-nowrap"
                   >
                     View My Projects{' '}
                     <i className="fa-solid fa-arrow-right text-[10px]"></i>
@@ -436,7 +440,7 @@ export default function PortfolioClient({
                     href="tel:+917705839870"
                     className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs transition-all hover:border-slate-300 whitespace-nowrap"
                   >
-                    <i className="fa-solid fa-phone text-blue-600"></i>
+                    <i className="fa-solid fa-phone text-[#ff3b30]"></i>
                     Contact Me
                   </a>
                 </div>
@@ -444,9 +448,13 @@ export default function PortfolioClient({
 
               <div className="lg:col-span-7 relative flex justify-center lg:justify-end items-end self-end pt-4 lg:pt-0">
                 <div className="relative w-full flex justify-center lg:justify-end items-end overflow-visible">
-                  <img
+                  <Image
                     src={profile.avatar || '/images/saurabh_hero.png'}
                     alt={`${profile.name} - ${profile.role}`}
+                    width={900}
+                    height={900}
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 55vw"
                     className="w-full h-auto object-contain max-h-[500px] sm:max-h-[560px] lg:max-h-[640px] scale-105 lg:scale-110 transform origin-bottom-right transition-transform duration-500"
                   />
                 </div>
@@ -737,7 +745,7 @@ export default function PortfolioClient({
                 </h2>
               </div>
 
-              <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 text-xs font-bold px-4 py-2 rounded-xl border border-blue-100">
+              <div className="inline-flex items-center gap-2 bg-red-50 text-[#ff3b30] text-xs font-bold px-4 py-2 rounded-xl border border-red-100">
                 <i className="fa-solid fa-circle-check text-emerald-500"></i>
                 Click Any Project for Live Demo
               </div>
@@ -747,21 +755,24 @@ export default function PortfolioClient({
               {projects.map((p) => (
                 <div
                   key={p._id}
-                  className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl hover:border-blue-300 transition-all duration-300 group flex flex-col justify-between"
+                  className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl hover:border-red-300 transition-all duration-300 group flex flex-col justify-between"
                 >
                   <div>
                     <div className="relative aspect-video bg-slate-900 overflow-hidden">
-                      <img
+                      <Image
                         src={p.image}
                         alt={p.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        loading="lazy"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <a
                           href={p.liveUrl || '#'}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-1.5 transition"
+                          className="bg-[#ff3b30] hover:bg-red-600 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-1.5 transition"
                         >
                           Visit Live Site{' '}
                           <i className="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
@@ -772,7 +783,7 @@ export default function PortfolioClient({
                       </span>
                     </div>
                     <div className="p-5 space-y-3">
-                      <h3 className="font-bold text-slate-900 text-base group-hover:text-blue-600 transition-colors">
+                      <h3 className="font-bold text-slate-900 text-base group-hover:text-[#ff3b30] transition-colors">
                         <a
                           href={p.liveUrl || '#'}
                           target="_blank"
@@ -816,7 +827,7 @@ export default function PortfolioClient({
                       href={p.liveUrl || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white font-bold text-xs px-3.5 py-1.5 rounded-xl transition-all shadow-2xs"
+                      className="inline-flex items-center gap-1.5 bg-red-50 hover:bg-[#ff3b30] text-[#ff3b30] hover:text-white font-bold text-xs px-3.5 py-1.5 rounded-xl transition-all shadow-2xs"
                     >
                       Live Demo{' '}
                       <i className="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
@@ -834,10 +845,13 @@ export default function PortfolioClient({
           className="relative bg-[#091124] text-white py-16 lg:py-24 overflow-hidden border-t border-slate-800"
         >
           <div className="absolute inset-y-0 left-0 w-full lg:w-3/5 overflow-hidden pointer-events-none">
-            <img
+            <Image
               src="/images/contact_bg.jpg"
-              alt="Background"
-              className="w-full h-full object-cover object-left opacity-45"
+              alt="Contact Section Background"
+              fill
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              loading="lazy"
+              className="object-cover object-left opacity-45"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#091124]/30 via-[#091124]/80 to-[#091124]"></div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#091124] via-transparent to-[#091124]/60"></div>
@@ -1047,9 +1061,12 @@ export default function PortfolioClient({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img
+              <Image
                 src="/images/logo.png"
                 alt={`${profile.name} Logo`}
+                width={36}
+                height={36}
+                loading="lazy"
                 className="w-9 h-9 object-contain rounded-full bg-white/10 p-0.5"
               />
               <div>
@@ -1120,7 +1137,7 @@ export default function PortfolioClient({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to Top"
-          className="fixed bottom-5 right-5 z-50 group w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-2xl shadow-blue-600/40 border border-white/25 backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:scale-105 cursor-pointer"
+          className="fixed bottom-5 right-5 z-50 group w-12 h-12 rounded-2xl bg-[#ff3b30] hover:bg-red-600 text-white shadow-2xl shadow-red-500/40 border border-white/25 backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:scale-105 cursor-pointer"
         >
           <i className="fa-solid fa-arrow-up text-sm group-hover:-translate-y-0.5 transition-transform"></i>
         </button>

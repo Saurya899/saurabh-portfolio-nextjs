@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
@@ -44,6 +45,7 @@ export async function PUT(
     }
 
     await skill.save();
+    revalidatePath('/');
     return NextResponse.json({ ok: true, skill });
   } catch (error) {
     console.error('Update skill error:', error);
@@ -67,6 +69,7 @@ export async function DELETE(
     await connectDB();
     const { id } = await context.params;
     await SkillGroupModel.findByIdAndDelete(id);
+    revalidatePath('/');
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('Delete skill error:', error);

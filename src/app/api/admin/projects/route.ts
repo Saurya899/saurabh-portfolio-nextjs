@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import path from 'path';
 import { getSessionUser } from '@/lib/auth';
@@ -49,6 +50,7 @@ export async function POST(request: Request) {
       tags,
     });
 
+    revalidatePath('/');
     return NextResponse.json({ ok: true, project });
   } catch (error) {
     console.error('Add project error:', error);

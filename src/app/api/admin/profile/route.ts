@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import path from 'path';
 import { getSessionUser } from '@/lib/auth';
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
     }
 
     await profile.save();
+    revalidatePath('/');
 
     return NextResponse.json({ ok: true, profile });
   } catch (error) {

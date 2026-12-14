@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
       items,
     });
 
+    revalidatePath('/');
     return NextResponse.json({ ok: true, skill });
   } catch (error) {
     console.error('Add skill error:', error);
